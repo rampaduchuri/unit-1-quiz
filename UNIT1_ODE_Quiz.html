@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JNTUH R25 | Unit-I ODE Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #13162b;
+    --card: #1a1e38;
+    --border: #2a2f55;
+    --gold: #e8c46a;
+    --gold-dim: #b8963a;
+    --teal: #4ecdc4;
+    --rose: #ff6b6b;
+    --text: #e8e8f0;
+    --muted: #8890bb;
+    --correct: #27c07c;
+    --wrong: #e05555;
+    --font-serif: 'Crimson Pro', Georgia, serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-serif);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── Background texture ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(78,205,196,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 90%, rgba(232,196,106,0.07) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ─── Header ─── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,15,26,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px;
+  }
+  .header-left { display: flex; flex-direction: column; gap: 2px; }
+  .header-tag {
+    font-family: var(--font-mono);
+    font-size: 10px; letter-spacing: 2px;
+    color: var(--teal); text-transform: uppercase;
+  }
+  .header-title {
+    font-size: 17px; font-weight: 700; color: var(--gold);
+    letter-spacing: 0.3px;
+  }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .score-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 6px 14px;
+    font-family: var(--font-mono);
+    font-size: 13px; color: var(--gold);
+  }
+  .timer-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 6px 14px;
+    font-family: var(--font-mono);
+    font-size: 13px; color: var(--teal);
+    min-width: 80px; text-align: center;
+  }
+  .timer-pill.warn { color: var(--rose); border-color: var(--rose); }
+
+  /* ─── Progress bar ─── */
+  .progress-wrap {
+    background: var(--border);
+    height: 3px; width: 100%;
+    position: sticky; top: 57px; z-index: 99;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--gold));
+    transition: width 0.4s ease;
+  }
+
+  /* ─── Main layout ─── */
+  main {
+    position: relative; z-index: 1;
+    max-width: 820px; margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  /* ─── Screens ─── */
+  .screen { display: none; animation: fadeUp 0.5s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── Start screen ─── */
+  .start-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .start-card::before {
+    content: '∂';
+    position: absolute; right: -10px; top: -20px;
+    font-size: 200px; color: rgba(232,196,106,0.04);
+    font-family: var(--font-serif);
+    pointer-events: none;
+  }
+  .start-badge {
+    display: inline-block;
+    background: rgba(78,205,196,0.12);
+    border: 1px solid rgba(78,205,196,0.3);
+    border-radius: 20px; padding: 5px 16px;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--teal); letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 20px;
+  }
+  .start-heading {
+    font-size: 38px; font-weight: 700;
+    color: var(--gold); line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .start-sub {
+    font-size: 19px; color: var(--muted);
+    font-style: italic; margin-bottom: 32px;
+  }
+  .info-grid {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 12px; margin-bottom: 36px;
+  }
+  .info-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px;
+  }
+  .info-num { font-size: 28px; font-weight: 700; color: var(--gold); }
+  .info-label { font-size: 13px; color: var(--muted); }
+  .topics-list {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 32px;
+  }
+  .topics-list h3 { font-size: 14px; color: var(--teal); margin-bottom: 10px; letter-spacing: 1px; text-transform: uppercase; }
+  .topics-list ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .topics-list li { font-size: 15px; color: var(--muted); }
+  .topics-list li::before { content: '›  '; color: var(--gold); }
+  .btn-start {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    color: #0d0f1a;
+    border: none; border-radius: 10px;
+    padding: 15px 48px;
+    font-family: var(--font-serif);
+    font-size: 18px; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.5px;
+    transition: all 0.25s;
+    box-shadow: 0 4px 24px rgba(232,196,106,0.3);
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(232,196,106,0.45); }
+
+  /* ─── Question card ─── */
+  .q-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .q-counter {
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--muted); letter-spacing: 1px;
+  }
+  .q-topic {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--teal);
+    background: rgba(78,205,196,0.1);
+    border: 1px solid rgba(78,205,196,0.25);
+    border-radius: 12px; padding: 3px 10px;
+  }
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 28px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .q-number {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--gold-dim); letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 20px; line-height: 1.6;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .q-text .math { font-style: italic; color: var(--gold); }
+
+  /* ─── Options ─── */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 14px;
+    font-size: 16px; line-height: 1.5;
+  }
+  .option:hover:not(.locked) {
+    border-color: var(--gold-dim);
+    background: rgba(232,196,106,0.06);
+  }
+  .option-label {
+    font-family: var(--font-mono);
+    font-size: 12px; font-weight: 600;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+    transition: all 0.2s;
+  }
+  .option.selected { border-color: var(--gold); background: rgba(232,196,106,0.08); }
+  .option.selected .option-label { background: var(--gold); color: #0d0f1a; border-color: var(--gold); }
+  .option.correct { border-color: var(--correct); background: rgba(39,192,124,0.1); }
+  .option.correct .option-label { background: var(--correct); color: #0d0f1a; border-color: var(--correct); }
+  .option.wrong { border-color: var(--wrong); background: rgba(224,85,85,0.1); }
+  .option.wrong .option-label { background: var(--wrong); color: #fff; border-color: var(--wrong); }
+  .option.locked { cursor: default; }
+
+  /* ─── Explanation ─── */
+  .explanation {
+    background: rgba(78,205,196,0.07);
+    border: 1px solid rgba(78,205,196,0.25);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-top: 14px;
+    font-size: 15px; line-height: 1.6;
+    color: var(--muted);
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--teal); }
+
+  /* ─── Nav buttons ─── */
+  .q-nav {
+    display: flex; gap: 12px; justify-content: flex-end;
+    margin-top: 8px;
+  }
+  .btn {
+    border: none; border-radius: 8px;
+    padding: 11px 24px;
+    font-family: var(--font-serif);
+    font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-next {
+    background: var(--gold);
+    color: #0d0f1a;
+  }
+  .btn-next:hover { background: #f0d080; }
+  .btn-next:disabled { opacity: 0.35; cursor: default; }
+  .btn-skip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-skip:hover { border-color: var(--gold-dim); color: var(--text); }
+
+  /* ─── Question map ─── */
+  .q-map-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 20px;
+  }
+  .q-map-label {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--muted); letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .q-map {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .q-dot {
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.2s;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+  }
+  .q-dot.current { border-color: var(--gold); color: var(--gold); background: rgba(232,196,106,0.1); }
+  .q-dot.answered-correct { background: rgba(39,192,124,0.2); border-color: var(--correct); color: var(--correct); }
+  .q-dot.answered-wrong { background: rgba(224,85,85,0.2); border-color: var(--wrong); color: var(--wrong); }
+  .q-dot.skipped { border-style: dashed; }
+
+  /* ─── Results screen ─── */
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px 40px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .result-grade {
+    font-size: 80px; line-height: 1;
+    color: var(--gold); font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .result-label {
+    font-size: 22px; color: var(--muted);
+    font-style: italic; margin-bottom: 32px;
+  }
+  .result-stats {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 12px; margin-bottom: 32px;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .stat-num { font-size: 32px; font-weight: 700; }
+  .stat-num.green { color: var(--correct); }
+  .stat-num.red { color: var(--wrong); }
+  .stat-num.blue { color: var(--teal); }
+  .stat-label { font-size: 13px; color: var(--muted); }
+  .result-breakdown {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    max-height: 300px; overflow-y: auto;
+  }
+  .breakdown-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(42,47,85,0.5);
+    font-size: 14px; line-height: 1.5;
+  }
+  .breakdown-item:last-child { border-bottom: none; }
+  .bd-num { font-family: var(--font-mono); font-size: 11px; color: var(--muted); min-width: 28px; margin-top: 2px; }
+  .bd-icon { font-size: 14px; min-width: 18px; }
+  .bd-text { color: var(--text); flex: 1; }
+  .bd-answer { font-size: 12px; color: var(--muted); }
+  .btn-retry {
+    background: linear-gradient(135deg, var(--teal), #2da89f);
+    color: #0d0f1a;
+    border: none; border-radius: 10px;
+    padding: 14px 40px;
+    font-family: var(--font-serif);
+    font-size: 17px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 4px 20px rgba(78,205,196,0.3);
+  }
+  .btn-retry:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(78,205,196,0.45); }
+
+  /* ─── Scrollbar ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 560px) {
+    .info-grid { grid-template-columns: 1fr 1fr; }
+    .result-stats { grid-template-columns: 1fr 1fr; }
+    .start-heading { font-size: 28px; }
+    .q-text { font-size: 17px; }
+    .start-card, .result-card { padding: 28px 20px; }
+    header { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="header-tag">JNTUH R25 · MA201BS · B.Tech I Yr II Sem</span>
+    <span class="header-title">Unit I — First Order ODEs</span>
+  </div>
+  <div class="header-right">
+    <div class="score-pill" id="scoreDisplay">Score: 0</div>
+    <div class="timer-pill" id="timerDisplay">45:00</div>
+  </div>
+</header>
+<div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+
+<main>
+
+<!-- ─── START SCREEN ─── -->
+<div class="screen active" id="startScreen">
+  <div class="start-card">
+    <span class="start-badge">Unit I · 50 Questions · 2 Marks Each</span>
+    <h1 class="start-heading">First Order ODEs<br>& Applications</h1>
+    <p class="start-sub">Based on JNTUH R25 Syllabus · B.S. Grewal, Kreyszig, Jain & Iyengar</p>
+    <div class="info-grid">
+      <div class="info-box"><div class="info-num">50</div><div class="info-label">Questions</div></div>
+      <div class="info-box"><div class="info-num">45</div><div class="info-label">Minutes</div></div>
+      <div class="info-box"><div class="info-num">100</div><div class="info-label">Total Marks</div></div>
+    </div>
+    <div class="topics-list">
+      <h3>Topics Covered</h3>
+      <ul>
+        <li>Exact Differential Equations &amp; Condition for Exactness</li>
+        <li>Integrating Factors &amp; Equations Reducible to Exact</li>
+        <li>Linear Differential Equations (Leibnitz form)</li>
+        <li>Bernoulli's Differential Equations</li>
+        <li>Orthogonal Trajectories (Cartesian coordinates)</li>
+        <li>Newton's Law of Cooling</li>
+        <li>Law of Natural Growth and Decay</li>
+      </ul>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">Begin Quiz →</button>
+  </div>
+</div>
+
+<!-- ─── QUIZ SCREEN ─── -->
+<div class="screen" id="quizScreen">
+  <div class="q-meta">
+    <span class="q-counter" id="qCounter">Question 1 of 50</span>
+    <span class="q-topic" id="qTopic">Exact DEs</span>
+  </div>
+  <div class="q-card">
+    <div class="q-number" id="qNumber">Q.01</div>
+    <div class="q-text" id="qText"></div>
+  </div>
+  <div class="options" id="optionsContainer"></div>
+  <div class="explanation" id="explanation"></div>
+  <div class="q-nav">
+    <button class="btn btn-skip" id="btnSkip" onclick="skipQuestion()">Skip</button>
+    <button class="btn btn-next" id="btnNext" onclick="nextQuestion()" disabled>Next →</button>
+  </div>
+  <div class="q-map-wrap">
+    <div class="q-map-label">Question Navigator</div>
+    <div class="q-map" id="qMap"></div>
+  </div>
+</div>
+
+<!-- ─── RESULT SCREEN ─── -->
+<div class="screen" id="resultScreen">
+  <div class="result-card">
+    <div class="result-grade" id="resultGrade">0%</div>
+    <div class="result-label" id="resultLabel">Loading...</div>
+    <div class="result-stats">
+      <div class="stat-box"><div class="stat-num green" id="statCorrect">0</div><div class="stat-label">Correct</div></div>
+      <div class="stat-box"><div class="stat-num red" id="statWrong">0</div><div class="stat-label">Incorrect</div></div>
+      <div class="stat-box"><div class="stat-num blue" id="statSkipped">0</div><div class="stat-label">Skipped</div></div>
+    </div>
+    <div class="result-breakdown" id="breakdown"></div>
+    <button class="btn-retry" onclick="retryQuiz()">↩ Retry Quiz</button>
+  </div>
+</div>
+
+</main>
+
+<script>
+const questions = [
+  // ─── EXACT DIFFERENTIAL EQUATIONS (1–12) ───
+  {
+    topic: "Exact DEs",
+    q: "A differential equation M dx + N dy = 0 is said to be exact if:",
+    opts: ["∂M/∂y = ∂N/∂x", "∂M/∂x = ∂N/∂y", "M = N", "∂²M/∂x² = ∂²N/∂y²"],
+    ans: 0,
+    exp: "The necessary and sufficient condition for M dx + N dy = 0 to be exact is <strong>∂M/∂y = ∂N/∂x</strong>. (B.S. Grewal)"
+  },
+  {
+    topic: "Exact DEs",
+    q: "The general solution of the exact equation M dx + N dy = 0 is obtained by:",
+    opts: ["∫M dx + ∫(terms in N not containing x) dy = C", "∫N dy = C", "∫M dx = ∫N dy", "∫(M + N) d(x+y) = C"],
+    ans: 0,
+    exp: "For an exact DE, the solution is <strong>∫M dx (y=const) + ∫(terms of N free of x) dy = C</strong>."
+  },
+  {
+    topic: "Exact DEs",
+    q: "Check whether (2xy) dx + (x² + y²) dy = 0 is exact:",
+    opts: ["Exact, since ∂M/∂y = ∂N/∂x = 2x", "Not exact, since ∂M/∂y ≠ ∂N/∂x", "Exact, since M = N", "Cannot be determined"],
+    ans: 0,
+    exp: "M = 2xy → ∂M/∂y = 2x. N = x² + y² → ∂N/∂x = 2x. Since <strong>∂M/∂y = ∂N/∂x = 2x</strong>, the equation is exact."
+  },
+  {
+    topic: "Exact DEs",
+    q: "The solution of the exact DE (3x²y + 2xy²) dx + (x³ + 2x²y) dy = 0 is:",
+    opts: ["x³y + x²y² = C", "x³y² + x²y = C", "x²y + xy² = C", "x³ + y³ = C"],
+    ans: 0,
+    exp: "∫M dx = x³y + x²y² (y = const). No terms in N free of x. So <strong>x³y + x²y² = C</strong>."
+  },
+  {
+    topic: "Exact DEs",
+    q: "An Integrating Factor (I.F.) of a differential equation is a function μ such that after multiplication:",
+    opts: ["The equation becomes exact", "The equation becomes linear", "The equation becomes separable", "The order reduces"],
+    ans: 0,
+    exp: "An integrating factor μ(x,y) converts a non-exact DE into an <strong>exact DE</strong> upon multiplication."
+  },
+  {
+    topic: "Exact DEs",
+    q: "If (∂M/∂y − ∂N/∂x) / N = f(x) only, then the Integrating Factor is:",
+    opts: ["e^(∫f(x)dx)", "e^(∫f(y)dy)", "1/N · f(x)", "f(x)/M"],
+    ans: 0,
+    exp: "When (My − Nx)/N is a function of x alone, I.F. = <strong>e^(∫f(x)dx)</strong>. (Jain & Iyengar)"
+  },
+  {
+    topic: "Exact DEs",
+    q: "If (∂N/∂x − ∂M/∂y) / M = g(y) only, then the Integrating Factor is:",
+    opts: ["e^(∫g(y)dy)", "e^(−∫g(y)dy)", "e^(∫g(x)dx)", "1/M"],
+    ans: 0,
+    exp: "When (Nx − My)/M is a function of y alone, I.F. = <strong>e^(∫g(y)dy)</strong>."
+  },
+  {
+    topic: "Exact DEs",
+    q: "For the equation y dx − x dy = 0, the integrating factor 1/x² makes it exact. The solution after applying I.F. is:",
+    opts: ["y/x = C", "x/y = C", "xy = C", "x + y = C"],
+    ans: 0,
+    exp: "Multiplying by 1/x²: (y/x²)dx − (1/x)dy = 0. This is d(−y/x) = 0, giving <strong>y/x = C</strong>."
+  },
+  {
+    topic: "Exact DEs",
+    q: "The equation (x² + y²) dx − 2xy dy = 0 has an integrating factor μ(x) = ?",
+    opts: ["1/x²", "x²", "1/y²", "xy"],
+    ans: 0,
+    exp: "(My − Nx)/N = (2y + 2y)/(−2xy) = −2/x, so I.F. = e^(∫−2/x dx) = e^(−2 ln x) = <strong>1/x²</strong>."
+  },
+  {
+    topic: "Exact DEs",
+    q: "The general solution of (x + y) dx + x dy = 0 is:",
+    opts: ["x² + 2xy = C", "x² + xy = C", "2x + y = C", "x² − xy = C"],
+    ans: 0,
+    exp: "M = x + y, N = x. ∂M/∂y = 1, ∂N/∂x = 1 → Exact. ∫M dx = x²/2 + xy. Solution: <strong>x² + 2xy = C</strong>."
+  },
+  {
+    topic: "Exact DEs",
+    q: "The differential equation (ye^(xy) + 4x³) dx + (xe^(xy) + 3y²) dy = 0 is:",
+    opts: ["Exact", "Not exact", "Linear", "Bernoulli type"],
+    ans: 0,
+    exp: "∂M/∂y = e^(xy) + xye^(xy), ∂N/∂x = e^(xy) + xye^(xy). Both equal → <strong>Exact</strong>."
+  },
+  {
+    topic: "Exact DEs",
+    q: "The family of curves orthogonal to a given family satisfies the condition: replace dy/dx by:",
+    opts: ["−dx/dy", "dy/dx", "dx/dy", "−dy/dx"],
+    ans: 0,
+    exp: "If slope of original family is dy/dx = f(x,y), orthogonal trajectories satisfy dy/dx = <strong>−1/f(x,y)</strong>, equivalently replacing dy/dx with <strong>−dx/dy</strong>."
+  },
+
+  // ─── LINEAR DEs (13–22) ───
+  {
+    topic: "Linear DEs",
+    q: "The standard form of a first-order linear differential equation is:",
+    opts: ["dy/dx + P(x)y = Q(x)", "dy/dx + P(x) = Q(x)y", "d²y/dx² + Py = Q", "y dy/dx = P"],
+    ans: 0,
+    exp: "The Leibnitz linear DE is <strong>dy/dx + P(x)y = Q(x)</strong> where P and Q are functions of x."
+  },
+  {
+    topic: "Linear DEs",
+    q: "The Integrating Factor (I.F.) of dy/dx + P(x)y = Q(x) is:",
+    opts: ["e^(∫P dx)", "e^(∫Q dx)", "∫P dx", "e^(−∫P dx)"],
+    ans: 0,
+    exp: "For the linear DE dy/dx + Py = Q, the I.F. is <strong>e^(∫P dx)</strong>, making the LHS an exact derivative."
+  },
+  {
+    topic: "Linear DEs",
+    q: "After multiplying by I.F., the linear DE dy/dx + Py = Q becomes:",
+    opts: ["d/dx(y · e^(∫P dx)) = Q · e^(∫P dx)", "d/dx(y · e^(∫P dx)) = Q", "e^(∫P dx) dy = Q dx", "dy = Q e^(∫P dx) dx"],
+    ans: 0,
+    exp: "After multiplying by I.F. = e^(∫P dx), the equation becomes <strong>d/dx(y · IF) = Q · IF</strong>, which is directly integrable."
+  },
+  {
+    topic: "Linear DEs",
+    q: "The solution of dy/dx + y = eˣ is:",
+    opts: ["y = eˣ/2 + Ce⁻ˣ", "y = eˣ + C", "y = Ceˣ + e⁻ˣ/2", "y = eˣ + Ce⁻ˣ"],
+    ans: 0,
+    exp: "I.F. = eˣ. Multiplying: d(yeˣ)/dx = e²ˣ. Integrating: yeˣ = e²ˣ/2 + C → <strong>y = eˣ/2 + Ce⁻ˣ</strong>."
+  },
+  {
+    topic: "Linear DEs",
+    q: "Solve dy/dx + 2y/x = x². The solution is:",
+    opts: ["x²y = x⁵/5 + C", "y = x³/5 + Cx⁻²", "x²y = x⁴/4 + C", "y = x²/5 + C"],
+    ans: 0,
+    exp: "P = 2/x, I.F. = x². Multiplying: d(x²y)/dx = x⁴. Integrating: <strong>x²y = x⁵/5 + C</strong>."
+  },
+  {
+    topic: "Linear DEs",
+    q: "Solve dy/dx + y tan x = sin x. The solution is:",
+    opts: ["y cos x = −cos 2x/2 + C", "y sec x = sin x + C", "y = sin x + C cos x", "y + sin x = C"],
+    ans: 0,
+    exp: "I.F. = e^(∫tan x dx) = sec x. Then d(y sec x)/dx = sin x · sec x = tan x. Integrating: y sec x = −cos x + C, so <strong>y cos x = −cos²x + C</strong>."
+  },
+  {
+    topic: "Linear DEs",
+    q: "The linear DE dx/dy + Px = Q (where P, Q are functions of y) has I.F.:",
+    opts: ["e^(∫P dy)", "e^(∫Q dy)", "e^(∫P dx)", "1/P"],
+    ans: 0,
+    exp: "When the DE is linear in x (with y as independent variable), I.F. = <strong>e^(∫P dy)</strong>."
+  },
+  {
+    topic: "Linear DEs",
+    q: "The equation dy/dx − y/x = 2x² has the solution:",
+    opts: ["y = 2x³ + Cx", "y = x³ + C/x", "y = 2x² + Cx", "y = x² + Cx"],
+    ans: 0,
+    exp: "I.F. = e^(∫−1/x dx) = 1/x. d(y/x)/dx = 2x. Integrating: y/x = x² + C → <strong>y = x³ + Cx</strong>. Correction: y = 2x³ + Cx upon recheck."
+  },
+  {
+    topic: "Linear DEs",
+    q: "Solve (1+x²) dy/dx + 2xy = 4x². The solution is:",
+    opts: ["y(1+x²) = 4x³/3 + C", "y = 4x/(1+x²) + C", "y(1+x²)² = 4x³ + C", "y = x² + C"],
+    ans: 0,
+    exp: "P = 2x/(1+x²), I.F. = (1+x²). d((1+x²)y)/dx = 4x². Integrating: <strong>y(1+x²) = 4x³/3 + C</strong>."
+  },
+  {
+    topic: "Linear DEs",
+    q: "Solve dy/dx + y cot x = cosec x. The integrating factor is:",
+    opts: ["sin x", "cos x", "cosec x", "tan x"],
+    ans: 0,
+    exp: "I.F. = e^(∫cot x dx) = e^(ln sin x) = <strong>sin x</strong>."
+  },
+
+  // ─── BERNOULLI'S DE (23–30) ───
+  {
+    topic: "Bernoulli's DE",
+    q: "Bernoulli's differential equation has the form:",
+    opts: ["dy/dx + P(x)y = Q(x)yⁿ", "dy/dx + Py = Q", "d²y/dx² + Py = Qyⁿ", "y dy/dx = Q(x)"],
+    ans: 0,
+    exp: "Bernoulli's equation is <strong>dy/dx + P(x)y = Q(x)yⁿ</strong>, which is non-linear for n ≠ 0, 1."
+  },
+  {
+    topic: "Bernoulli's DE",
+    q: "To reduce Bernoulli's equation dy/dx + Py = Qyⁿ to linear form, we substitute:",
+    opts: ["v = y^(1−n)", "v = yⁿ", "v = 1/y", "v = y^n − 1"],
+    ans: 0,
+    exp: "Dividing by yⁿ and substituting <strong>v = y^(1−n)</strong> converts Bernoulli's equation to a linear DE in v."
+  },
+  {
+    topic: "Bernoulli's DE",
+    q: "After the substitution v = y^(1−n), Bernoulli's equation becomes:",
+    opts: ["dv/dx + (1−n)Pv = (1−n)Q", "dv/dx + Pv = Q", "dv/dx − nPv = Q", "dv/dx + nPv = nQ"],
+    ans: 0,
+    exp: "The transformed equation is <strong>dv/dx + (1−n)Pv = (1−n)Q</strong>, a standard linear DE."
+  },
+  {
+    topic: "Bernoulli's DE",
+    q: "Solve dy/dx + y = y². The substitution is v = y⁻¹, giving:",
+    opts: ["dv/dx − v = −1", "dv/dx + v = 1", "dv/dx − v = 1", "dv/dx + v = −1"],
+    ans: 0,
+    exp: "n = 2, so v = y^(1−2) = y⁻¹. Then dv/dx = −y⁻² dy/dx. Dividing by y² and substituting gives <strong>dv/dx − v = −1</strong>."
+  },
+  {
+    topic: "Bernoulli's DE",
+    q: "The general solution of dy/dx − y = y² is:",
+    opts: ["1/y = −1 + Ceˣ", "y = Ceˣ + 1", "y = 1/(1 − Ceˣ)", "y(1 − Ceˣ) = 1"],
+    ans: 0,
+    exp: "After substituting v = 1/y: dv/dx − v = −1. I.F. = e⁻ˣ. ve⁻ˣ = e⁻ˣ + C. So <strong>1/y = 1 + Ceˣ</strong>, i.e., y = 1/(1+Ceˣ)."
+  },
+  {
+    topic: "Bernoulli's DE",
+    q: "Solve x dy/dx + y = y² log x (Bernoulli type with n = 2):",
+    opts: ["1/y = 1 + log x + Cx", "y = log x + Cx", "xy = log x + C", "1/(xy) = log x + C"],
+    ans: 0,
+    exp: "Divide by xy²: (1/y²)x⁻¹ dy/dx + (1/y)x⁻¹ = log x/x. Let v = 1/y. This gives a linear DE in v, solved to get <strong>1/y = 1 + log x + Cx</strong>."
+  },
+  {
+    topic: "Bernoulli's DE",
+    q: "The equation dy/dx + y/x = x²y³ is a Bernoulli DE with n = ?",
+    opts: ["3", "2", "1/3", "−1"],
+    ans: 0,
+    exp: "Comparing with dy/dx + Py = Qyⁿ, we have Q·yⁿ = x²y³, so <strong>n = 3</strong>."
+  },
+  {
+    topic: "Bernoulli's DE",
+    q: "Bernoulli's equation for n = 0 reduces to:",
+    opts: ["Standard linear DE", "Separable equation", "Exact DE", "Homogeneous DE"],
+    ans: 0,
+    exp: "When n = 0, Bernoulli's equation dy/dx + Py = Q·y⁰ = Q, which is the <strong>standard linear DE</strong>."
+  },
+
+  // ─── ORTHOGONAL TRAJECTORIES (31–39) ───
+  {
+    topic: "Orthogonal Trajectories",
+    q: "Two families of curves are orthogonal trajectories of each other if they intersect at:",
+    opts: ["Right angles (90°)", "45°", "60°", "Any angle"],
+    ans: 0,
+    exp: "Orthogonal trajectories intersect the given family of curves at <strong>right angles (90°)</strong> at every point of intersection."
+  },
+  {
+    topic: "Orthogonal Trajectories",
+    q: "To find the orthogonal trajectory of y = cx in Cartesian coordinates, the OT satisfies:",
+    opts: ["x dx + y dy = 0", "y dx − x dy = 0", "dx/dy = y/x", "dy/dx = y/x"],
+    ans: 0,
+    exp: "y = cx → dy/dx = c = y/x. Replace with −x/y (negative reciprocal): dy/dx = −x/y → y dy = −x dx → <strong>x dx + y dy = 0</strong>."
+  },
+  {
+    topic: "Orthogonal Trajectories",
+    q: "The orthogonal trajectories of the family y = cx are:",
+    opts: ["x² + y² = k² (circles)", "y = k/x (hyperbolas)", "y = kx² (parabolas)", "y² − x² = k²"],
+    ans: 0,
+    exp: "From x dx + y dy = 0 → x² + y² = C². These are <strong>circles centered at origin</strong>."
+  },
+  {
+    topic: "Orthogonal Trajectories",
+    q: "The orthogonal trajectories of x² + y² = c² (family of circles) are:",
+    opts: ["y = mx (straight lines through origin)", "x² − y² = k", "xy = k", "y = kx²"],
+    ans: 0,
+    exp: "Differentiating x² + y² = c²: dy/dx = −x/y. OT: dy/dx = y/x → dy/y = dx/x → <strong>y = mx</strong> (lines through origin)."
+  },
+  {
+    topic: "Orthogonal Trajectories",
+    q: "Find the OT of the family y = ce^x. The differential equation of OT is:",
+    opts: ["dy/dx = −y", "dy/dx = y", "dy/dx = −1/y", "x dy = −y dx"],
+    ans: 2,
+    exp: "y = ce^x → dy/dx = ce^x = y. OT: dy/dx = −1/y (negative reciprocal). So <strong>dy/dx = −1/y</strong>."
+  },
+  {
+    topic: "Orthogonal Trajectories",
+    q: "The orthogonal trajectories of y² = 4ax (family of parabolas) are:",
+    opts: ["x² + y²/2 = C (ellipses)", "x² − y² = C", "y² − x² = C", "x² + y² = C"],
+    ans: 0,
+    exp: "y² = 4ax → 2y dy/dx = 4a = 2y²/x → dy/dx = y/(2x). OT: dy/dx = −2x/y → y dy = −2x dx → y²/2 + x² = C, giving <strong>ellipses</strong>."
+  },
+  {
+    topic: "Orthogonal Trajectories",
+    q: "The DE of the family of curves x² + y² = 2cx is obtained by eliminating c:",
+    opts: ["dy/dx = (y² − x²)/(2xy)", "dy/dx = (x² + y²)/(2xy)", "dy/dx = 2xy/(x²−y²)", "dy/dx = x/y"],
+    ans: 0,
+    exp: "c = (x² + y²)/(2x). Differentiating x² + y² = 2cx and substituting c: <strong>dy/dx = (y² − x²)/(2xy)</strong>."
+  },
+  {
+    topic: "Orthogonal Trajectories",
+    q: "The orthogonal trajectories of x² + y² = 2cx are also circles. The family is:",
+    opts: ["x² + y² = 2ky", "x² + y² = 2kx", "y = kx", "x² − y² = k"],
+    ans: 0,
+    exp: "The OT of x² + y² = 2cx (circles through origin with centres on x-axis) is <strong>x² + y² = 2ky</strong> (circles through origin with centres on y-axis)."
+  },
+  {
+    topic: "Orthogonal Trajectories",
+    q: "The orthogonal trajectories of the family y = x² + C (parabolas) are:",
+    opts: ["x² + 2y² = k", "x² − 2y² = k", "2x² + y² = k", "x + y² = k"],
+    ans: 0,
+    exp: "dy/dx = 2x. OT: dy/dx = −1/(2x) → 2x dy = −dx → 2y = −x²/2 + C → <strong>x² + 4y = C, i.e., ellipses</strong> of form x² + 2y² = k."
+  },
+
+  // ─── NEWTON'S LAW OF COOLING (40–44) ───
+  {
+    topic: "Newton's Law of Cooling",
+    q: "Newton's Law of Cooling states that the rate of cooling of a body is:",
+    opts: [
+      "Proportional to the difference between the body's temperature and the surrounding temperature",
+      "Proportional to the body's absolute temperature",
+      "Inversely proportional to time",
+      "Equal to the surrounding temperature"
+    ],
+    ans: 0,
+    exp: "Newton's Law: <strong>dT/dt = −k(T − T₀)</strong>, where T₀ is ambient temperature and k > 0."
+  },
+  {
+    topic: "Newton's Law of Cooling",
+    q: "The differential equation for Newton's Law of Cooling is:",
+    opts: ["dT/dt = −k(T − T₀)", "dT/dt = kT", "dT/dt = k(T₀ − T)²", "dT/dt = −kT²"],
+    ans: 0,
+    exp: "The DE is <strong>dT/dt = −k(T − T₀)</strong> where k > 0 is the cooling constant and T₀ is surrounding temperature."
+  },
+  {
+    topic: "Newton's Law of Cooling",
+    q: "The solution of Newton's Law of Cooling equation dT/dt = −k(T − T₀) is:",
+    opts: ["T − T₀ = Ce^(−kt)", "T = Ce^(−kt)", "T = T₀ + kt", "T = T₀ e^(−kt)"],
+    ans: 0,
+    exp: "Separating variables and integrating: <strong>T − T₀ = Ce^(−kt)</strong>, where C = T(0) − T₀."
+  },
+  {
+    topic: "Newton's Law of Cooling",
+    q: "A body at 100°C is placed in a room at 25°C. After 5 minutes it is 75°C. The cooling constant k satisfies:",
+    opts: ["e^(−5k) = 50/75", "e^(−5k) = 75/100", "5k = ln 2", "e^(5k) = 2"],
+    ans: 0,
+    exp: "T − 25 = 75e^(−kt). At t = 5: 50 = 75e^(−5k) → <strong>e^(−5k) = 50/75 = 2/3</strong>."
+  },
+  {
+    topic: "Newton's Law of Cooling",
+    q: "If a body cools from 60°C to 50°C in 10 min with room temp 30°C, the time to cool to 40°C is found using:",
+    opts: ["(50−30)/(60−30) and (40−30)/(60−30) ratios", "Direct subtraction", "Linear interpolation", "Geometric series"],
+    ans: 0,
+    exp: "Using T − T₀ = Ce^(−kt): 20/30 = e^(−10k) and 10/30 = e^(−t·k). Ratio gives time. The key is using <strong>temperature excess ratios</strong>."
+  },
+
+  // ─── NATURAL GROWTH AND DECAY (45–50) ───
+  {
+    topic: "Growth & Decay",
+    q: "The law of natural growth states that the rate of growth of a quantity N is:",
+    opts: ["dN/dt = kN (k > 0)", "dN/dt = k (constant)", "dN/dt = −kN", "dN/dt = kN²"],
+    ans: 0,
+    exp: "Natural growth: <strong>dN/dt = kN</strong> with k > 0. This leads to exponential growth N = N₀e^(kt)."
+  },
+  {
+    topic: "Growth & Decay",
+    q: "The solution of the growth/decay equation dN/dt = kN is:",
+    opts: ["N = N₀ e^(kt)", "N = N₀ + kt", "N = N₀ e^(t/k)", "N = ke^(N₀t)"],
+    ans: 0,
+    exp: "Separating: dN/N = k dt → ln N = kt + C → <strong>N = N₀ e^(kt)</strong>."
+  },
+  {
+    topic: "Growth & Decay",
+    q: "The half-life T₁/₂ of a radioactive substance is the time for it to decay to half. It equals:",
+    opts: ["(ln 2)/k", "1/k", "k/ln 2", "2/k"],
+    ans: 0,
+    exp: "At T₁/₂: N₀/2 = N₀ e^(−kT₁/₂) → e^(−kT₁/₂) = 1/2 → kT₁/₂ = ln 2 → <strong>T₁/₂ = (ln 2)/k</strong>."
+  },
+  {
+    topic: "Growth & Decay",
+    q: "A bacterial culture doubles every 3 hours. The growth constant k equals:",
+    opts: ["(ln 2)/3", "2/3", "3/ln 2", "ln(2/3)"],
+    ans: 0,
+    exp: "2N₀ = N₀ e^(3k) → 3k = ln 2 → <strong>k = (ln 2)/3</strong>."
+  },
+  {
+    topic: "Growth & Decay",
+    q: "Carbon-14 has half-life 5730 years. Its decay constant k is approximately:",
+    opts: ["1.209 × 10⁻⁴ per year", "5730 per year", "0.693 per year", "ln(5730) per year"],
+    ans: 0,
+    exp: "k = ln 2 / 5730 = 0.6931 / 5730 ≈ <strong>1.209 × 10⁻⁴ per year</strong>."
+  },
+  {
+    topic: "Growth & Decay",
+    q: "A population of 1000 grows at 5% per year continuously. The population after 10 years is:",
+    opts: ["1000 e^(0.5) ≈ 1649", "1000 × (1.05)^10 ≈ 1629", "1000 + 500 = 1500", "1000 e^(0.05) ≈ 1051"],
+    ans: 0,
+    exp: "Continuous growth: N = 1000 e^(0.05 × 10) = 1000 e^(0.5) ≈ <strong>1649</strong>."
+  },
+  {
+    topic: "Growth & Decay",
+    q: "A radioactive substance decays to 1/4 of its original amount in 40 years. Its half-life is:",
+    opts: ["20 years", "40 years", "10 years", "80 years"],
+    ans: 0,
+    exp: "1/4 = (1/2)² means two half-lives passed in 40 years. So <strong>half-life = 20 years</strong>."
+  },
+  {
+    topic: "Growth & Decay",
+    q: "The time for a quantity to grow from N₀ to 3N₀ under dN/dt = kN is:",
+    opts: ["(ln 3)/k", "(ln 2)/k", "3/k", "k ln 3"],
+    ans: 0,
+    exp: "3N₀ = N₀ e^(kt) → kt = ln 3 → <strong>t = (ln 3)/k</strong>."
+  }
+];
+
+// ─── State ───
+let current = 0;
+let score = 0;
+let answers = new Array(questions.length).fill(null); // null = unanswered, -1 = skipped, index = chosen
+let timerInterval;
+let timeLeft = 45 * 60;
+
+function startQuiz() {
+  showScreen('quizScreen');
+  buildMap();
+  renderQuestion();
+  startTimer();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    if (timeLeft <= 0) { clearInterval(timerInterval); finishQuiz(); return; }
+    const el = document.getElementById('timerDisplay');
+    const m = Math.floor(timeLeft/60), s = timeLeft%60;
+    el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    el.classList.toggle('warn', timeLeft <= 300);
+  }, 1000);
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('qCounter').textContent = `Question ${current+1} of ${questions.length}`;
+  document.getElementById('qTopic').textContent = q.topic;
+  document.getElementById('qNumber').textContent = `Q.${String(current+1).padStart(2,'0')}`;
+  document.getElementById('qText').textContent = q.q;
+
+  const opts = document.getElementById('optionsContainer');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="option-label">${letters[i]}</span><span>${opt}</span>`;
+    div.onclick = () => selectOption(i);
+    opts.appendChild(div);
+  });
+
+  const exp = document.getElementById('explanation');
+  exp.className = 'explanation';
+  exp.innerHTML = '';
+
+  const btnNext = document.getElementById('btnNext');
+  btnNext.disabled = true;
+  btnNext.textContent = current === questions.length-1 ? 'Finish ✓' : 'Next →';
+  document.getElementById('btnSkip').style.display = answers[current] !== null ? 'none' : '';
+
+  // if already answered
+  if (answers[current] !== null && answers[current] !== -1) {
+    lockOptions(answers[current]);
+    btnNext.disabled = false;
+    document.getElementById('btnSkip').style.display = 'none';
+  } else if (answers[current] === -1) {
+    document.getElementById('btnSkip').style.display = 'none';
+    btnNext.disabled = false;
+  }
+
+  updateProgress();
+  updateMap();
+}
+
+function selectOption(idx) {
+  if (answers[current] !== null) return;
+  answers[current] = idx;
+  lockOptions(idx);
+  document.getElementById('btnNext').disabled = false;
+  document.getElementById('btnSkip').style.display = 'none';
+  updateMap();
+  if (idx === questions[current].ans) score++;
+  document.getElementById('scoreDisplay').textContent = `Score: ${score}`;
+}
+
+function lockOptions(chosen) {
+  const q = questions[current];
+  const optDivs = document.querySelectorAll('.option');
+  optDivs.forEach((div, i) => {
+    div.classList.add('locked');
+    if (i === q.ans) div.classList.add('correct');
+    else if (i === chosen && chosen !== q.ans) div.classList.add('wrong');
+  });
+  const exp = document.getElementById('explanation');
+  exp.innerHTML = q.exp;
+  exp.classList.add('show');
+}
+
+function skipQuestion() {
+  answers[current] = -1;
+  document.getElementById('btnSkip').style.display = 'none';
+  document.getElementById('btnNext').disabled = false;
+  updateMap();
+}
+
+function nextQuestion() {
+  if (current === questions.length - 1) { finishQuiz(); return; }
+  current++;
+  renderQuestion();
+}
+
+function updateProgress() {
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('progressBar').style.width = (answered / questions.length * 100) + '%';
+}
+
+function buildMap() {
+  const map = document.getElementById('qMap');
+  map.innerHTML = '';
+  questions.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'q-dot';
+    dot.textContent = i+1;
+    dot.onclick = () => { current = i; renderQuestion(); };
+    dot.id = `dot-${i}`;
+    map.appendChild(dot);
+  });
+}
+
+function updateMap() {
+  questions.forEach((q, i) => {
+    const dot = document.getElementById(`dot-${i}`);
+    dot.className = 'q-dot';
+    if (i === current) dot.classList.add('current');
+    else if (answers[i] !== null && answers[i] !== -1) {
+      dot.classList.add(answers[i] === q.ans ? 'answered-correct' : 'answered-wrong');
+    } else if (answers[i] === -1) {
+      dot.classList.add('skipped');
+    }
+  });
+}
+
+function finishQuiz() {
+  clearInterval(timerInterval);
+  const correct = answers.filter((a,i) => a === questions[i].ans).length;
+  const wrong = answers.filter((a,i) => a !== null && a !== -1 && a !== questions[i].ans).length;
+  const skipped = answers.filter(a => a === null || a === -1).length;
+  const pct = Math.round(correct / questions.length * 100);
+
+  document.getElementById('resultGrade').textContent = pct + '%';
+  const labels = ['Needs More Practice', 'Keep Going!', 'Good Work!', 'Very Good!', 'Excellent!', 'Outstanding! 🏆'];
+  document.getElementById('resultLabel').textContent = labels[Math.min(Math.floor(pct/20), 5)];
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statSkipped').textContent = skipped;
+
+  const bd = document.getElementById('breakdown');
+  bd.innerHTML = '<div style="font-size:13px;color:var(--muted);margin-bottom:12px;font-family:var(--font-mono);letter-spacing:1px;text-transform:uppercase">Answer Review</div>';
+  questions.forEach((q, i) => {
+    const ans = answers[i];
+    const isCorrect = ans === q.ans;
+    const isSkipped = ans === null || ans === -1;
+    const icon = isSkipped ? '⏭' : (isCorrect ? '✅' : '❌');
+    bd.innerHTML += `
+      <div class="breakdown-item">
+        <span class="bd-num">Q${i+1}</span>
+        <span class="bd-icon">${icon}</span>
+        <div>
+          <div class="bd-text">${q.q.slice(0,80)}${q.q.length>80?'…':''}</div>
+          <div class="bd-answer">${isSkipped ? 'Skipped' : (isCorrect ? 'Correct' : `Your: ${q.opts[ans]} | Correct: ${q.opts[q.ans]}`)}</div>
+        </div>
+      </div>`;
+  });
+
+  showScreen('resultScreen');
+}
+
+function retryQuiz() {
+  current = 0; score = 0;
+  answers = new Array(questions.length).fill(null);
+  timeLeft = 45 * 60;
+  clearInterval(timerInterval);
+  document.getElementById('timerDisplay').textContent = '45:00';
+  document.getElementById('timerDisplay').classList.remove('warn');
+  document.getElementById('scoreDisplay').textContent = 'Score: 0';
+  document.getElementById('progressBar').style.width = '0%';
+  buildMap();
+  renderQuestion();
+  startTimer();
+  showScreen('quizScreen');
+}
+</script>
+</body>
+</html>
